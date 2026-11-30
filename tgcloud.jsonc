@@ -1,0 +1,5 @@
+{
+  "$schema": "./node_modules/@tgcloud/cli/schema/tgcloud.json",
+  // Mini App static files, served at https://app8822574361.tgcloud.ai/
+  "static": { "source": "public", "spa": false }
+}
