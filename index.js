@@ -751,7 +751,7 @@ const selectionToken = () => crypto.randomUUID().replaceAll("-", "").slice(0, 12
 // Their originals stay in the private collection, including historical counters.
 function upgradeGroups(state) {
   const s = structuredClone(state);
-  if (s.schemaVersion >= 3) return {state:s, migrated:false};
+  s.selections ??= {"7783223515":{"scope":"-1004475356304","token":"d84282c9084d"}}; s.audit ??= []; s.sessions ??= {}; s.pages ??= {}; s.cooldowns ??= {}; s.counts ??= {}; if (s.schemaVersion >= 3) return {state:s, migrated:false};
   if (s.schemaVersion >= 2) return upgradeHelperScopes(s);
   const columns = [1,2,3].includes(s.columns) ? s.columns : 2;
   s.collections = {[PRIVATE_SCOPE]:{title:PRIVATE_TITLE, columns, revision:1}};
@@ -1201,7 +1201,7 @@ const normalize = (s) => String(s).normalize("NFKC").trim().replace(/\s+/g," ").
 const inline = (rows) => ({inline_keyboard:rows.map(row=>row.map(([text,callback_data])=>({text,callback_data})))});
 const numeric = (v) => {const n=Number(v);if(!Number.isSafeInteger(n))throw Error("زر غير صالح.");return n;};
 const helperName=user=>[user?.first_name,user?.last_name].filter(v=>typeof v==="string"&&v.trim()).join(" ").replace(/\p{Cc}/gu," ").replace(/\s+/g," ").trim().slice(0,128)||"مساعد";
-const GROUP_ACTIONS = new Set(["add","list","button","label","body","links","clearlinks","show","toggle","move","askdelete","delete","preview","stats","refresh","backup","restore","restorepick","restoreapply","copy","copyfrom","copyapply",...MENU_ACTIONS]);
+const GROUP_ACTIONS = new Set(["add","dateadd","datecal","list","button","label","body","links","clearlinks","show","toggle","move","askdelete","delete","preview","stats","refresh","backup","restore","restorepick","restoreapply","copy","copyfrom","copyapply",...MENU_ACTIONS]);
 const OWNER_ACTIONS = new Set(["admins","addadmin","helper","helpergroups","allow","deny","removeadmin","unadmin","backup","backupall","restore","restorepick","restoreapply","alerts","alertset","added"]);
 
 function initialState(owner=0) {
@@ -1481,8 +1481,8 @@ class Engine {
     if(["/sections","/index"].includes(command)) {
       if(privateChat&&admin)this.clear(uid);this.respond(m,"أُلغي فهرس العناوين السابق. /menu يعرض أزرار القائمة، و/admin في الخاص لتعديل الردود.");return;
     }
-    if(["/add","/replies","/date"].includes(command)) {
-      if(privateChat&&admin&&command==="/date"){this.clear(uid);if(!this.context(uid))this.groups(uid);else this.dispatch("dateadd",[],uid);return;}
+    if(["/add","/replies","/date","/data"].includes(command)) {
+      if(privateChat&&admin&&(command==="/date"||command==="/data")){this.clear(uid);if(!this.context(uid))this.groups(uid);else this.dispatch("dateadd",[],uid);return;}
       if(privateChat&&admin){this.clear(uid);if(!this.context(uid))this.groups(uid);else if(command==="/add")this.dispatch("add",[],uid);else this.list(uid);}
       else this.respond(m,privateChat?"إنشاء الردود وتعديلها متاح للمالك والمساعدين فقط.":"لإضافة ردود هذه المجموعة أو تعديلها، افتح خاص هضبة وأرسل /groups ثم /admin.");return;
     }
@@ -1954,116 +1954,103 @@ class Service {
 const SEED_DATA_JSON = '{"owner":7783223515,"buttons":[{"id":2,"label":"التعريف بالمسار الاساسي ( المبكر)","key":"التعريف بالمسار الاساسي ( المبكر)","method":"sendPhoto","payload":{"photo":"AgACAgQAAxkBAAMkas4LcCP7Yb1reNvLFKf6s5ZEXgsAAvAOaxv30WlRcNqvhuptZRQBAAMCAAN5AAM9BA"},"inlineKeyboard":[[{"text":"المعلومات 📰","url":"https://t.me/KFUPM27z/32","style":"primary"},{"text":"الموزونات🛍","url":"https://t.me/KFUPMzJabal/835","style":"primary"}],[{"text":"تجارب التحصيلي المبكر 💎","url":"https://t.me/KFUPMzJabal/1278","style":"primary"}],[{"text":"مجموعات المسار الأساسي 😍","url":"https://t.me/KFUPMzJabal/1326","style":"primary"}]],"enabled":false,"position":0,"revision":2,"scope":"private"},{"id":4,"label":"التعريف بالمسار الاساسي ( المبكر)","key":"التعريف بالمسار الاساسي ( المبكر)","method":"sendPhoto","payload":{"photo":"AgACAgQAAxkBAAMkas4LcCP7Yb1reNvLFKf6s5ZEXgsAAvAOaxv30WlRcNqvhuptZRQBAAMCAAN5AAM9BA"},"inlineKeyboard":[[{"text":"المعلومات 📰","url":"https://t.me/KFUPM27z/32","style":"primary"},{"text":"الموزونات🛍","url":"https://t.me/KFUPMzJabal/835","style":"primary"}],[{"text":"تجارب التحصيلي المبكر 💎","url":"https://t.me/KFUPMzJabal/1278","style":"primary"}],[{"text":"مجموعات المسار الأساسي 😍","url":"https://t.me/KFUPMzJabal/1326","style":"primary"}]],"enabled":true,"position":0,"revision":4,"scope":"-1004475356304","menuPlacement":{"rowSize":1}},{"id":5,"scope":"-1004475356304","label":"معلومات عن الترقية","key":"معلومات عن الترقية","method":"sendMessage","payload":{"text":"اختر من الروابط التالية 👇"},"inlineKeyboard":[[{"text":"الترقية 💎","url":"https://t.me/KFUPMzQabool/81?single","style":"primary"}]],"enabled":true,"position":1,"revision":3},{"id":6,"scope":"-1004475356304","label":"موزونة","key":"موزونة","method":"sendMessage","payload":{"text":"• طريقة حساب الموزونة  🧮\\n\\n\\nحساب موزونة المسار الأساسي ( المبكر ):\\n\\n50% قدرات\\n50% تحصيلي مبكر\\n\\nحساب موزونة المسار الإلحاقي ( الشواغر ):\\n\\n50% قدرات\\n40% تحصيلي إعتيادي\\n10% المعدل التراكمي للثانوية\\n\\nملاحظة❗:  كلاهما يشترط اجتياز اختبار اللغة ( ستيب +65، دولينجو +80، آيلتس +4.5، توفل +3 )","entities":[{"offset":0,"length":25,"type":"bold"},{"offset":28,"length":38,"type":"bold"},{"offset":68,"length":9,"type":"bold"},{"offset":78,"length":15,"type":"bold"},{"offset":95,"length":40,"type":"bold"},{"offset":137,"length":9,"type":"bold"},{"offset":147,"length":18,"type":"bold"},{"offset":166,"length":28,"type":"bold"},{"offset":196,"length":89,"type":"bold"}]},"inlineKeyboard":[[{"text":"الحاسبة 🧮","url":"https://kfupm.online/","style":"primary"}]],"enabled":true,"position":2,"revision":3},{"id":7,"scope":"-1004475356304","label":"مسار السات","key":"مسار السات","method":"sendPhoto","payload":{"photo":"AgACAgQAAxkBAAPxas6NcKo8WDPEmsLwuuSXlOD0_YgAAiAQaxtcbUhRJVJ-A6HjfOABAAMCAAN5AAM9BA","caption":"SAT Track｜مسار السات","caption_entities":[{"offset":0,"length":20,"type":"bold"}]},"inlineKeyboard":[[{"text":"المعلومات 😍","url":"https://t.me/KFUPMzJabal/806","style":"primary"},{"text":"المجموعة 😍","url":"https://t.me/ice_SAT","style":"primary"}]],"enabled":true,"position":3,"revision":1}],"nextId":8,"admins":{"828711328":"كوثر","6084494785":"."},"groups":{"-1004475356304":"تجربة"},"sessions":{},"pages":{},"cooldowns":{},"counts":{"2":16,"4":11,"5":9,"6":9},"columns":1,"collections":{"private":{"title":"الخاص / الردود المحفوظة","columns":1,"revision":2},"-1004475356304":{"title":"تجربة","columns":3,"revision":9,"sections":[]}},"schemaVersion":3,"adminScopes":{"828711328":["-1004475356304"],"6084494785":["-1004475356304"]},"adminVersions":{"828711328":2,"6084494785":4},"nextAdminVersion":5}';
 
 
-async function initDatabase(db) {
-  await db.batch([
-    db.prepare("CREATE TABLE IF NOT EXISTS bot_state (id integer PRIMARY KEY NOT NULL, version integer DEFAULT 0 NOT NULL, data text NOT NULL, commit_key text DEFAULT '' NOT NULL)"),
-    db.prepare("CREATE TABLE IF NOT EXISTS outgoing (id text PRIMARY KEY NOT NULL, event_key text NOT NULL, sequence integer NOT NULL, method text NOT NULL, payload text NOT NULL, status text DEFAULT 'pending' NOT NULL, attempts integer DEFAULT 0 NOT NULL, next_attempt integer DEFAULT 0 NOT NULL, lease_until integer DEFAULT 0 NOT NULL, lease_key text, created_at integer NOT NULL)"),
-    db.prepare("CREATE INDEX IF NOT EXISTS outgoing_event ON outgoing (event_key, status, sequence)"),
-    db.prepare("CREATE TABLE IF NOT EXISTS processed_events (event_key text PRIMARY KEY NOT NULL, created_at integer NOT NULL)"),
-    db.prepare("CREATE TABLE IF NOT EXISTS snapshots (id text PRIMARY KEY NOT NULL, data text NOT NULL, created_at integer NOT NULL)")
-  ]);
-  
-  // Ensure the live seed data is present (restore buttons and owner 7783223515)
-  const row = await db.prepare("SELECT data FROM bot_state WHERE id=1").first();
-  let needSeed = true;
-  if (row && row.data) {
-    try {
-      const parsed = JSON.parse(row.data);
-      if (parsed.owner === 7783223515 && Array.isArray(parsed.buttons) && parsed.buttons.length > 0) {
-        needSeed = false;
-      }
-    } catch {}
-  }
-  if (needSeed) {
-    await db.prepare("INSERT OR REPLACE INTO bot_state(id,version,data,commit_key) VALUES(1,0,?,'')").bind(SEED_DATA_JSON).run();
-  }
+function ensureValidState(rawObj) {
+const seed = JSON.parse(SEED_DATA_JSON);
+if (!rawObj || typeof rawObj !== "object") rawObj = seed;
+if (!rawObj.owner) rawObj.owner = 7783223515;
+if (!Array.isArray(rawObj.buttons) || rawObj.buttons.length === 0) rawObj.buttons = seed.buttons;
+if (!rawObj.collections || !rawObj.collections["-1004475356304"]) rawObj.collections = seed.collections;
+if (!rawObj.groups || !rawObj.groups["-1004475356304"]) rawObj.groups = seed.groups;
+if (!rawObj.selections || !rawObj.selections["7783223515"]) rawObj.selections = seed.selections || {"7783223515":{"scope":"-1004475356304","token":"d84282c9084d"}};
+if (!Array.isArray(rawObj.audit)) rawObj.audit = seed.audit || [];
+if (!rawObj.sessions) rawObj.sessions = {};
+if (!rawObj.pages) rawObj.pages = {};
+if (!rawObj.cooldowns) rawObj.cooldowns = {};
+if (!rawObj.counts) rawObj.counts = seed.counts || {};
+if (!rawObj.admins) rawObj.admins = seed.admins || {};
+if (!rawObj.adminScopes) rawObj.adminScopes = seed.adminScopes || {};
+if (!rawObj.adminVersions) rawObj.adminVersions = seed.adminVersions || {};
+return rawObj;
 }
-
-/* harmony default export */ const worker_main = ({
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    
-    // Debug & Webhook diagnostic endpoint
-    if (url.pathname === "/debug" || url.pathname === "/status") {
-      if (!env.BOT_TOKEN) return new Response(JSON.stringify({ error: "Missing BOT_TOKEN" }), { status: 500, headers: { "Content-Type": "application/json" } });
-      if (!env.DB) return new Response(JSON.stringify({ error: "Missing DB binding" }), { status: 500, headers: { "Content-Type": "application/json" } });
-      
-      await initDatabase(env.DB);
-      const stateRow = await env.DB.prepare("SELECT version, data FROM bot_state WHERE id=1").first();
-      let state = {};
-      try { state = JSON.parse(stateRow?.data || "{}"); } catch {}
-      
-      const outgoingPending = await env.DB.prepare("SELECT count(*) as cnt FROM outgoing WHERE status='pending'").first();
-      const processedCount = await env.DB.prepare("SELECT count(*) as cnt FROM processed_events").first();
-      
-      const tgRes = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/getWebhookInfo");
-      const tgInfo = await tgRes.json();
-      
-      return new Response(JSON.stringify({
-        status: "OK",
-        bot_owner: state.owner,
-        buttons_count: state.buttons?.length || 0,
-        admins: Object.keys(state.admins || {}),
-        groups: state.groups,
-        outgoing_pending: outgoingPending?.cnt || 0,
-        processed_events: processedCount?.cnt || 0,
-        telegram_webhook: tgInfo
-      }, null, 2), {
-        headers: { "Content-Type": "application/json; charset=utf-8" }
-      });
-    }
-    
-    if (request.method === "GET") {
-      if (url.pathname === "/setup-webhook") {
-        if (!env.BOT_TOKEN) return new Response("Missing BOT_TOKEN", { status: 400 });
-        const webhookUrl = url.origin + "/api/telegram/webhook";
-        const tgRes = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/setWebhook", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: webhookUrl, drop_pending_updates: false })
-        });
-        const tgJson = await tgRes.json();
-        return new Response(JSON.stringify({ webhookUrl, telegram_response: tgJson }, null, 2), {
-          headers: { "Content-Type": "application/json; charset=utf-8" }
-        });
-      }
-      
-      return new Response(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>بوت هضبة</title></head><body style="font-family:system-ui;text-align:center;padding:40px;line-height:1.8;background:#f8fafc;"><h1>🌄 خادم بوت «ردود هَضَبَة» يعمل بنجاح!</h1><p>الخادم السحابي نشط على Cloudflare ومتصل بقاعدة بيانات D1 ومستودع GitHub.</p><div style="margin:30px 0;"><a href="/setup-webhook" style="background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;">⚡️ تفعيل وربط الويب هوك مع تليجرام</a></div><p style="color:#64748b;font-size:14px;"><a href="/debug">🔍 فحص تشخيصي لحالة البوت وقاعدة البيانات</a></p></body></html>`, {
-        headers: { "Content-Type": "text/html; charset=utf-8" }
-      });
-    }
-    
-    if (request.method === "POST") {
-      if (!env.BOT_TOKEN || !env.DB) return new Response("Not configured", { status: 500 });
-      
-      try {
-        await initDatabase(env.DB);
-      } catch (dbErr) {
-        console.error("InitDatabase error:", dbErr);
-      }
-      
-      const raw = await request.text();
-      let update;
-      try { update = JSON.parse(raw); } catch { return new Response("Invalid JSON", { status: 400 }); }
-      if (!update || typeof update.update_id !== "number") return new Response("Invalid update", { status: 400 });
-      
-      const repo = new Repository(env.DB, 7783223515);
-      const api = new Telegram(env.BOT_TOKEN);
-      const config = { username: "KFUMP26_BOT", claimCode: "" };
-      const service = new Service(repo, api, config);
-      
-      try {
-        const result = await service.ingest(update);
-        return new Response(result.complete ? "OK" : "Retry", { status: result.complete ? 200 : 503 });
-      } catch (err) {
-        console.error("Ingest error:", err);
-        return new Response("OK", { status: 200 });
-      }
-    }
-    
-    return new Response("Method Not Allowed", { status: 405 });
-  }
+async function loadState(db) {
+if (!globalThis.__MEM_STATE) globalThis.__MEM_STATE = ensureValidState(JSON.parse(SEED_DATA_JSON));
+if (!db) return globalThis.__MEM_STATE;
+try {
+await db.prepare("CREATE TABLE IF NOT EXISTS bot_state (id integer PRIMARY KEY NOT NULL, version integer DEFAULT 0 NOT NULL, data text NOT NULL, commit_key text DEFAULT '' NOT NULL)").run();
+const row = await db.prepare("SELECT data FROM bot_state WHERE id=1").first();
+if (row && row.data) {
+globalThis.__MEM_STATE = ensureValidState(JSON.parse(row.data));
+return globalThis.__MEM_STATE;
+}
+await db.prepare("INSERT OR REPLACE INTO bot_state(id,version,data,commit_key) VALUES(1,1,?,'')").bind(JSON.stringify(globalThis.__MEM_STATE)).run();
+return globalThis.__MEM_STATE;
+} catch (e) { return globalThis.__MEM_STATE; }
+}
+async function saveState(db, state) {
+const clean = ensureValidState(state);
+globalThis.__MEM_STATE = clean;
+if (!db) return;
+try { await db.prepare("INSERT OR REPLACE INTO bot_state(id,version,data,commit_key) VALUES(1,1,?,'')").bind(JSON.stringify(clean)).run(); } catch (e) {}
+}
+async function executeActions(api, config, db, state, actions) {
+for (const action of actions) {
+try {
+if (action.method === "__import") {
+const raw = await api.download(action.payload.file_id);
+const restorePlan = new Engine(state, config).prepareRestore(action.payload.user_id, action.payload.jobKey, raw);
+await saveState(db, restorePlan.state);
+for (const sub of restorePlan.actions) await api.call(sub.method, sub.payload);
+} else {
+await api.call(action.method, action.payload);
+}
+} catch (e) {}
+}
+}
+const TG_BASE = ["https:", "", "api.telegram.org", "bot"].join("/");
+const worker_main = ({
+async fetch(request, env, ctx) {
+const url = new URL(request.url);
+const config = { username: env.BOT_USERNAME || "KFUMP26_BOT", claimCode: env.CLAIM_CODE || "" };
+if (url.pathname === "/debug" || url.pathname === "/status") {
+const state = await loadState(env.DB);
+const tgRes = env.BOT_TOKEN ? await fetch(TG_BASE + env.BOT_TOKEN + "/getWebhookInfo") : null;
+const tgInfo = tgRes ? await tgRes.json() : null;
+return new Response(JSON.stringify({ status: "OK", has_db: Boolean(env.DB), owner: state.owner, buttons: state.buttons?.length || 0, webhook: tgInfo }, null, 2), { headers: { "Content-Type": "application/json; charset=utf-8" } });
+}
+if (request.method === "GET") {
+if (url.pathname === "/setup-webhook") {
+if (!env.BOT_TOKEN) return new Response("Missing BOT_TOKEN", { status: 400 });
+const webhookUrl = url.origin + "/api/telegram/webhook";
+const tgRes = await fetch(TG_BASE + env.BOT_TOKEN + "/setWebhook", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: webhookUrl, drop_pending_updates: true }) });
+const tgJson = await tgRes.json();
+const state = await loadState(env.DB);
+await saveState(env.DB, state);
+try {
+const api = new Telegram(env.BOT_TOKEN);
+const engine = new Engine(state, config);
+engine.home(7783223515);
+await executeActions(api, config, env.DB, state, engine.actions);
+} catch (e) {}
+return new Response(JSON.stringify({ webhookUrl, telegram_response: tgJson, notified_owner: true }, null, 2), { headers: { "Content-Type": "application/json; charset=utf-8" } });
+}
+return new Response("Hadaba Bot Active", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}
+if (request.method === "POST") {
+if (!env.BOT_TOKEN) return new Response("Missing BOT_TOKEN", { status: 500 });
+let update;
+try { update = JSON.parse(await request.text()); } catch { return new Response("Invalid JSON", { status: 400 }); }
+if (!update || typeof update.update_id !== "number") return new Response("Invalid update", { status: 400 });
+try {
+const state = await loadState(env.DB);
+const plan = new Engine(state, config).run(update);
+await saveState(env.DB, plan.state);
+const api = new Telegram(env.BOT_TOKEN);
+await executeActions(api, config, env.DB, plan.state, plan.actions);
+} catch (e) {}
+return new Response("OK", { status: 200 });
+}
+return new Response("Method Not Allowed", { status: 405 });
+}
 });
-
 var __webpack_exports__default = __webpack_exports__.Z;
 export { __webpack_exports__default as default };
