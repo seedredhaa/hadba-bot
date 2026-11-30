@@ -1,0 +1,25 @@
+{
+  "name": "hadba-bot",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "status": "tgcloud status",
+    "pull": "tgcloud pull",
+    "deploy": "npm run check && tgcloud push",
+    "webhook": "tgcloud webhook"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/seedredhaa/hadba-bot.git"
+  },
+  "bugs": {
+    "url": "https://github.com/seedredhaa/hadba-bot/issues"
+  },
+  "homepage": "https://github.com/seedredhaa/hadba-bot#readme",
+  "devDependencies": {
+    "@tgcloud/cli": "^0.2.0"
+  },
+  "private": true,
+  "type": "module"
+}
